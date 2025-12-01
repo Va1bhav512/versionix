@@ -94,7 +94,7 @@ fn visit_tree(tree_name: &str, tree_hash: &String) -> Result<(), io::Error> {
                             let file_name = &file_or_folder_name[5..];
                             let mut file_path = String::new();
                             file_path.push_str(tree_name);
-                            file_path.push('\\');
+                            file_path.push('/');
                             file_path.push_str(file_name);
                             // println!("File: {}", file_name);
                             // println!("File path: {}", file_path);

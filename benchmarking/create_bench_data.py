@@ -3,6 +3,10 @@ import random
 import sys
 from pathlib import Path
 
+SMALL_DATASET_SIZE = 900 * 1024
+MEDIUM_DATASET_SIZE = 300 * 1024 * 1024
+LARGE_DATASET_SIZE = 2 * 1024 * 1024 * 1024
+
 def create_dir(path, partitions):
     curr = path 
     i = 0
@@ -43,38 +47,61 @@ def create_txt(path, size):
     
     return path  
 
-n, b = input("Enter the size (xx bytes/ xx KB/ xx MB/ xx GB): ").strip().split()
-if (b == "bytes"):
-    n = int(n)
-elif (b.upper() == "KB"):
-    n = int(n) * 1024
-elif (b.upper() == "MB"):
-    n = int(n) * 1024 * 1024
-elif (b.upper() == "GB"):
-    n = int(n) * 1024 * 1024 * 1024
-else:
-    print("Enter in proper format")
-    sys.exit()
+# n, b = input("Enter the size (xx bytes/ xx KB/ xx MB/ xx GB): ").strip().split()
+# if (b == "bytes"):
+#     n = int(n)
+# elif (b.upper() == "KB"):
+#     n = int(n) * 1024
+# elif (b.upper() == "MB"):
+#     n = int(n) * 1024 * 1024
+# elif (b.upper() == "GB"):
+#     n = int(n) * 1024 * 1024 * 1024
+# else:
+#     print("Enter in proper format")
+#     sys.exit()
 
-print("n", n)
-path = Path(input("Enter path: "))
-num_partition = random.randint(10, 20)  
-partitions = []
+# print("n", n)
 
-if n <= 1:
-    partitions.append(n)
-else:
-    for i in range(num_partition - 1):
-        max_partition_size = max(1, n // 2)  
-        partition_size = random.randint(1, max_partition_size)
-        partitions.append(partition_size)
-        n -= partition_size
+small_dataset_path = Path('./bench_data/small_dataset')
+medium_dataset_path = Path('./bench_data/medium_dataset')
+large_dataset_path = Path('./bench_data/large_dataset')
+os.makedirs(small_dataset_path)
+os.mkdir(medium_dataset_path)
+os.mkdir(large_dataset_path)
 
-    if n > 0:
+# path = Path(input("Enter path: "))
+
+def get_random_partitions(n: int):
+    num_partition = random.randint(10, 20)  
+    partitions = []
+
+    if n <= 1:
         partitions.append(n)
     else:
-        partitions.append(1)
+        for _ in range(num_partition - 1):
+            max_partition_size = max(1, n // 2)  
+            partition_size = random.randint(1, max_partition_size)
+            partitions.append(partition_size)
+            n -= partition_size
 
-random.shuffle(partitions)
+        if n > 0:
+            partitions.append(n)
+        else:
+            partitions.append(1)
 
-create_dir(path, partitions)
+    random.shuffle(partitions)
+    return partitions
+
+if __name__=='__main__':
+
+    print(SMALL_DATASET_SIZE)
+    print(MEDIUM_DATASET_SIZE)
+    print(LARGE_DATASET_SIZE)
+    small_partitions = get_random_partitions(SMALL_DATASET_SIZE)
+    create_dir(small_dataset_path, small_partitions)
+
+    medium_partitions = get_random_partitions(MEDIUM_DATASET_SIZE)
+    create_dir(medium_dataset_path, medium_partitions)
+
+    large_partitions = get_random_partitions(LARGE_DATASET_SIZE)
+    create_dir(large_dataset_path, large_partitions)

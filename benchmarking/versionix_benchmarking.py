@@ -25,13 +25,14 @@ def delete_except(target_directory: Path, key: str)->None:
             item.unlink()
 
 def main()->None:
-    versionix_exe = "..\\target\\release\\versionix"
-    small_dataset = Path(".\\bench_data\\small_dataset").resolve()
-    medium_dataset = Path(".\\bench_data\\medium_dataset").resolve()
-    large_dataset = Path(".\\bench_data\\large_dataset").resolve()
+    script_dir = Path(__file__).resolve().parent
+    versionix_exe = str(script_dir.parent / "target/release/versionix")
+    small_dataset = (script_dir / "bench_data/small_dataset").resolve()
+    medium_dataset = (script_dir / "bench_data/medium_dataset").resolve()
+    large_dataset = (script_dir / "bench_data/large_dataset").resolve()
     datasets = [small_dataset,medium_dataset,large_dataset]
     # datasets = [small_dataset]
-    with open('.\\benchmarking.csv', 'w', newline = '') as csv_file:
+    with open(script_dir / 'benchmarking.csv', 'w', newline = '') as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow(["Original_Size","Compressed_Size","Time_Taken_To_Compress","Time_Taken_To_Recover_Entirely","Time_Taken_To_Make_A_New_Commit",
                          "Compressed_Size_By_Git","Time_Taken_To_Compress_By_Git","Time_Taken_To_Recover_Entirely_By_Git","Time_Taken_To_Make_A_New_Commit_By_Git"]) # header
@@ -101,7 +102,9 @@ def main()->None:
             new_file.unlink()
             writer.writerow(row)
 
-    with open('.\\benchmarking.csv', 'r') as csvfile:
+            shutil.rmtree(dataset)
+
+    with open(script_dir / 'benchmarking.csv', 'r') as csvfile:
         reader = csv.reader(csvfile)
         n = 0
         compression_ratio = 0
@@ -142,7 +145,7 @@ def main()->None:
         difference_recover_time /= n
         difference_new_commit_time /= n
             
-        with open('.\\results.csv', 'a', newline = '') as file:
+        with open(script_dir / 'results.csv', 'a', newline = '') as file:
             row = [compression_ratio,compression_ratio_git,difference_compression_size,
                    difference_compression_time,difference_recover_time,difference_new_commit_time]
             writer = csv.writer(file)
