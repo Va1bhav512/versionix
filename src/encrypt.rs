@@ -17,6 +17,11 @@ pub fn visit_dirs(dir: &Path, commit: &mut String) -> Result<(), io::Error> {
         for entry in read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
+            if let Some(file_name) = path.file_name() {
+                if file_name == ".vx" || file_name == ".git" {
+                    continue;
+                }
+            }
             if path.is_dir() {
                 // function to call to do 5. of to-do.
                 // println!("{:?} is a directory", path);
